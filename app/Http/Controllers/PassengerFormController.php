@@ -20,8 +20,7 @@ class PassengerFormController extends Controller
 
     public function store(
         StorePassengerFormInputRequest $request,
-    ): RedirectResponse
-    {
+    ): RedirectResponse {
         $validatedData = $request->validated();
 
         Passengers::create([
