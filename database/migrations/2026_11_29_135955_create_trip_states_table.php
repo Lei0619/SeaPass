@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('trip_states', function (Blueprint $table) {
             $table->id();
-            $table->enum('waiting', ['waiting', 'underway', 'completed'])->default('waiting');
+            $table->enum('trip_states', ['waiting', 'underway', 'completed'])->default('waiting');
             $table->timestamps();
         });
     }

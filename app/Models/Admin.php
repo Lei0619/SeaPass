@@ -17,7 +17,7 @@ class Admin extends Model
         'user_id',
         'full_name',
         'age',
-        'address',
+        // 'address',
         'contact_number',
         'emergency_contact_number',
     ];

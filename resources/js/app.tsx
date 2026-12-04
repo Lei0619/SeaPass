@@ -5,6 +5,7 @@ import { initializeTheme } from '@/hooks/use-appearance';
 import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
+import PortalLayout from '@/components/seapass/portal-layout';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
@@ -13,7 +14,15 @@ void createInertiaApp({
     layout: (name) => {
         switch (true) {
             case name === 'welcome':
+            case name === 'Form/publicpassengerform':
+            case name === 'auth/login':
                 return null;
+            case name === 'dashboard':
+            case name === 'BoardInfo':
+            case name === 'VoyageDetails':
+            case name === 'settings/profile':
+            case name === 'settings/security':
+                return PortalLayout;
             case name.startsWith('auth/'):
                 return AuthLayout;
             case name.startsWith('settings/'):

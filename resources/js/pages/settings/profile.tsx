@@ -1,138 +1,152 @@
-import { Form, Head, usePage } from '@inertiajs/react';
-import { Link } from '@inertiajs/react';
+import { Form, Head, Link, usePage } from '@inertiajs/react';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
+import AccountSettingsTabs from '@/components/seapass/account-settings-tabs';
 import DeleteUser from '@/components/delete-user';
-import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { edit } from '@/routes/profile';
-import type { Auth } from '@/types';
 import { send } from '@/routes/verification';
+import type { Auth } from '@/types';
 
 type PageProps = {
     auth: Auth;
+    contactNumber: string | null;
 };
 
 export default function Profile({
     mustVerifyEmail,
     status,
+    contactNumber,
 }: {
     mustVerifyEmail: boolean;
     status?: string;
+    contactNumber: string | null;
 }) {
     const { auth } = usePage<PageProps>().props;
 
     return (
         <>
-            <Head title="Profile settings" />
+            <Head title="Account Settings" />
+            <div className="max-w-[1080px] space-y-6">
+                <header>
+                    <h1 className="text-[28px] font-semibold tracking-[-0.03em]">
+                        Account Settings
+                    </h1>
+                    <p className="mt-1 text-sm text-[#73838d]">
+                        Manage your profile and account security.
+                    </p>
+                </header>
 
-            <h1 className="sr-only">Profile settings</h1>
+                <AccountSettingsTabs active="profile" />
 
-            <div className="space-y-6">
-                <Heading
-                    variant="small"
-                    title="Profile"
-                    description="Update your name and email address"
-                />
+                <section className="max-w-[760px] rounded-xl border border-[#e3eaf0] bg-white p-6">
+                    <div className="mb-6 flex items-center gap-3">
+                        <div className="flex size-11 items-center justify-center rounded-full bg-[#d9efed] text-sm font-semibold text-[#167f7e]">
+                            {auth.user.name
+                                .split(/\s+/)
+                                .map((part) => part[0])
+                                .join('')
+                                .slice(0, 2)
+                                .toUpperCase()}
+                        </div>
+                        <div>
+                            <h2 className="text-[10px] font-semibold tracking-[0.1em] text-[#71838d] uppercase">
+                                Profile information
+                            </h2>
+                            <p className="mt-1 text-xs text-[#73838d]">
+                                Keep your contact details up to date.
+                            </p>
+                        </div>
+                    </div>
 
-                <Form
-                    {...ProfileController.update.form()}
-                    options={{
-                        preserveScroll: true,
-                    }}
-                    className="space-y-6"
-                >
-                    {({ processing, errors }) => (
-                        <>
-                            <div className="grid gap-2">
-                                <Label htmlFor="name">Name</Label>
+                    <Form
+                        {...ProfileController.update.form()}
+                        options={{ preserveScroll: true }}
+                        className="max-w-[560px] space-y-4"
+                    >
+                        {({ processing, errors }) => (
+                            <>
+                                <div className="space-y-2">
+                                    <Label htmlFor="name">Full name</Label>
+                                    <Input
+                                        id="name"
+                                        name="name"
+                                        defaultValue={auth.user.name}
+                                        autoComplete="name"
+                                        required
+                                        className="h-10 border-[#dce5eb] bg-white"
+                                    />
+                                    <InputError message={errors.name} />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="email">Email address</Label>
+                                    <Input
+                                        id="email"
+                                        type="email"
+                                        name="email"
+                                        defaultValue={auth.user.email}
+                                        autoComplete="email"
+                                        required
+                                        className="h-10 border-[#dce5eb] bg-white"
+                                    />
+                                    <InputError message={errors.email} />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="contact_number">
+                                        Contact number
+                                    </Label>
+                                    <Input
+                                        id="contact_number"
+                                        value={contactNumber ?? 'Not provided'}
+                                        readOnly
+                                        className="h-10 border-[#dce5eb] bg-[#f7f9fa] text-[#667984]"
+                                    />
+                                </div>
 
-                                <Input
-                                    id="name"
-                                    className="mt-1 block w-full"
-                                    defaultValue={auth.user.name}
-                                    name="name"
-                                    required
-                                    autoComplete="name"
-                                    placeholder="Full name"
-                                />
-
-                                <InputError
-                                    className="mt-2"
-                                    message={errors.name}
-                                />
-                            </div>
-
-                            <div className="grid gap-2">
-                                <Label htmlFor="email">Email address</Label>
-
-                                <Input
-                                    id="email"
-                                    type="email"
-                                    className="mt-1 block w-full"
-                                    defaultValue={auth.user.email}
-                                    name="email"
-                                    required
-                                    autoComplete="username"
-                                    placeholder="Email address"
-                                />
-
-                                <InputError
-                                    className="mt-2"
-                                    message={errors.email}
-                                />
-                            </div>
-
-                            {mustVerifyEmail &&
-                                auth.user.email_verified_at === null && (
-                                    <div>
-                                        <p className="-mt-4 text-sm text-muted-foreground">
+                                {mustVerifyEmail &&
+                                    auth.user.email_verified_at === null && (
+                                        <p className="text-xs text-[#71818b]">
                                             Your email address is unverified.{' '}
                                             <Link
                                                 href={send()}
                                                 as="button"
-                                                className="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
+                                                className="font-medium text-[#167f7e] underline"
                                             >
-                                                Click here to re-send the
-                                                verification email.
+                                                Resend verification email
                                             </Link>
+                                            {status ===
+                                                'verification-link-sent' &&
+                                                ' A new verification link has been sent.'}
                                         </p>
+                                    )}
 
-                                        {status ===
-                                            'verification-link-sent' && (
-                                            <div className="mt-2 text-sm font-medium text-green-600">
-                                                A new verification link has been
-                                                sent to your email address.
-                                            </div>
-                                        )}
-                                    </div>
-                                )}
+                                {status &&
+                                    status !== 'verification-link-sent' && (
+                                        <p
+                                            role="status"
+                                            className="text-xs font-medium text-[#167f7e]"
+                                        >
+                                            {status}
+                                        </p>
+                                    )}
 
-                            <div className="flex items-center gap-4">
                                 <Button
+                                    type="submit"
                                     disabled={processing}
-                                    data-test="update-profile-button"
+                                    className="h-11 rounded-lg bg-[#168e8c] px-6 text-xs font-semibold text-white hover:bg-[#117d7c]"
                                 >
-                                    Save
+                                    {processing ? 'Saving…' : 'Save changes'}
                                 </Button>
-                            </div>
-                        </>
-                    )}
-                </Form>
-            </div>
+                            </>
+                        )}
+                    </Form>
+                </section>
 
-            <DeleteUser />
+                <section className="max-w-[760px] border-t border-[#e1e8ed] pt-5">
+                    <DeleteUser />
+                </section>
+            </div>
         </>
     );
 }
-
-Profile.layout = {
-    breadcrumbs: [
-        {
-            title: 'Profile settings',
-            href: edit(),
-        },
-    ],
-};
