@@ -3,12 +3,15 @@
 use App\Http\Controllers\BoardInfo;
 use App\Http\Controllers\PassengerFormController;
 use App\Http\Controllers\VoyageController;
+use App\Http\Controllers\AdminDashboardController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
 
 Route::inertia('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
+    Route::get('/dashboard', [AdminDashboardController::class, 'adminDashboard'])->name('dashboard');
 });
 
 // Public passenger registration.
